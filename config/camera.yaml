@@ -1,0 +1,71 @@
+# =============================================================================
+#  daheng_camera 相机参数配置文件
+#
+#  程序启动时读取本文件，把这里写的参数下发给大恒相机。
+#  规则：写了就下发；没写（或写成 null）就保持相机自己的当前值。
+#  改完不用重新编译，直接重新运行程序即可。
+# =============================================================================
+
+camera:
+  # 设备选择：index 从 1 开始，对应 GXOpenDeviceByIndex
+  index: 1
+  # 填了序列号就优先按序列号匹配（多相机同时接入时更可靠）；留空则按 index
+  serial: ""
+
+  # 像素格式：Mono8 Mono16 BayerRG8 BayerGR8 BayerGB8 BayerBG8 RGB8 BGR8
+  # 彩色相机一般用 BayerRG8（RAW），存图时程序会自动去马赛克
+  pixel_format: BayerRG8
+  # 分辨率 / ROI。宽高必须是相机支持的最小步进的整数倍，写错会打印告警并沿用相机当前值
+  width: 1280
+  height: 1024
+  offset_x: 0
+  offset_y: 0
+
+  # 采集模式：continuous 连续采集 / single 单帧
+  acquisition_mode: continuous
+  # 触发方式：off 内部触发（自由运行）/ software 软触发（程序按 frame_rate 发触发命令）
+  trigger_mode: off
+
+  # 帧率控制（内部触发时有效）
+  frame_rate_enable: true
+  frame_rate: 30.0
+
+  # 曝光：off 手动 / once 单次自动 / continuous 连续自动（单位微秒）
+  exposure_auto: off
+  exposure_time_us: 8000.0
+
+  # 增益（单位 dB）
+  gain_auto: off
+  gain_db: 0.0
+
+  # 白平衡（只有彩色相机有效，黑白相机会打印告警，属正常）
+  white_balance_auto: off
+  balance_ratio_red: 1.6
+  balance_ratio_green: 1.0
+  balance_ratio_blue: 1.4
+
+  # 图像翻转
+  reverse_x: false
+  reverse_y: false
+
+acquire:
+  # 采集多少帧后自动停止，0 = 一直采集（Ctrl+C 结束）
+  frame_count: 100
+  # 采集多少秒后停止，0 = 不限时（和 frame_count 任意一个先到就停）
+  duration_s: 0.0
+  # 枚举设备的超时时间（毫秒）
+  timeout_ms: 3000
+  # 帧队列长度：存盘/处理跟不上时丢弃最旧的帧，保证不会无限堆积内存
+  queue_size: 8
+
+output:
+  # 图像保存目录（相对启动目录）
+  dir: output
+  # bmp 存 24 位图（自动去马赛克）/ raw 存原始像素 / none 只采集不存盘
+  format: bmp
+  # 每 N 帧存一张
+  save_interval: 10
+  # 最多存多少张，0 = 不限制
+  max_saved: 30
+  # 是否每秒打印一次帧率统计
+  print_fps: true
