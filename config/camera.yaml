@@ -4,20 +4,25 @@
 #  程序启动时读取本文件，把这里写的参数下发给大恒相机。
 #  规则：写了就下发；没写（或写成 null）就保持相机自己的当前值。
 #  改完不用重新编译，直接重新运行程序即可。
+#
+#  当前配置对应实验室相机：MER-230-168U3C（彩色 USB3，SN NE0170100018）
+#    最大分辨率 1920x1200，width 步进 8、height 步进 2
+#    曝光 20 ~ 1000000 us，增益 0 ~ 24 dB，该机型不支持图像翻转
+#  换相机时按新型号改 pixel_format / width / height 即可
 # =============================================================================
 
 camera:
   # 设备选择：index 从 1 开始，对应 GXOpenDeviceByIndex
   index: 1
   # 填了序列号就优先按序列号匹配（多相机同时接入时更可靠）；留空则按 index
-  serial: ""
+  serial: "NE0170100018"
 
   # 像素格式：Mono8 Mono16 BayerRG8 BayerGR8 BayerGB8 BayerBG8 RGB8 BGR8
   # 彩色相机一般用 BayerRG8（RAW），存图时程序会自动去马赛克
   pixel_format: BayerRG8
   # 分辨率 / ROI。宽高必须是相机支持的最小步进的整数倍，写错会打印告警并沿用相机当前值
-  width: 1280
-  height: 1024
+  width: 1920
+  height: 1200
   offset_x: 0
   offset_y: 0
 
@@ -32,21 +37,23 @@ camera:
 
   # 曝光：off 手动 / once 单次自动 / continuous 连续自动（单位微秒）
   exposure_auto: off
-  exposure_time_us: 8000.0
+  exposure_time_us: 20000.0
 
   # 增益（单位 dB）
   gain_auto: off
-  gain_db: 0.0
+  gain_db: 6.0
 
   # 白平衡（只有彩色相机有效，黑白相机会打印告警，属正常）
-  white_balance_auto: off
-  balance_ratio_red: 1.6
-  balance_ratio_green: 1.0
-  balance_ratio_blue: 1.4
+  # once = 进实验室房间光下自动算一次，比固定比值更省事
+  white_balance_auto: once
+  # 手动白平衡比值（white_balance_auto 为 off 时才用得到）
+  # balance_ratio_red: 1.6
+  # balance_ratio_green: 1.0
+  # balance_ratio_blue: 1.4
 
-  # 图像翻转
-  reverse_x: false
-  reverse_y: false
+  # 图像翻转（本机型不支持，所以注释掉；支持翻转的相机把 # 去掉即可）
+  # reverse_x: false
+  # reverse_y: false
 
 acquire:
   # 采集多少帧后自动停止，0 = 一直采集（Ctrl+C 结束）
@@ -56,7 +63,8 @@ acquire:
   # 枚举设备的超时时间（毫秒）
   timeout_ms: 3000
   # 帧队列长度：存盘/处理跟不上时丢弃最旧的帧，保证不会无限堆积内存
-  queue_size: 8
+  # 1920x1200 存 BMP 时单帧 6.9MB，队列开大一点可减少丢帧
+  queue_size: 32
 
 output:
   # 图像保存目录（相对启动目录）
@@ -64,7 +72,8 @@ output:
   # bmp 存 24 位图（自动去马赛克）/ raw 存原始像素 / none 只采集不存盘
   format: bmp
   # 每 N 帧存一张
-  save_interval: 10
+  # 1920x1200 的 BMP 每张 6.9MB，存得太密会拖慢速度导致丢帧，所以设 20
+  save_interval: 20
   # 最多存多少张，0 = 不限制
   max_saved: 30
   # 是否每秒打印一次帧率统计

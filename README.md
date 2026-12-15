@@ -285,3 +285,21 @@ git push -u origin master
 
 `.gitignore` 已忽略 `build/`、`output/`、`*.bmp`、`*.exe`、`*.obj` 等编译与运行产物，
 `git status` 里不会出现编译文件。
+
+## 10. 实机验证记录
+
+在实验室相机上跑通的记录（`config/camera.yaml` 的默认值就是按这台相机定的）：
+
+| 项目 | 值 |
+| --- | --- |
+| 型号 / 序列号 | Daheng Imavision **MER-230-168U3C** / `NE0170100018` |
+| 接口 | USB3（插笔电蓝色 USB3 口直连） |
+| 像素格式 | `BayerRG8`（彩色） |
+| 最大分辨率 | 1920 × 1200（宽度步进 8，高度步进 2） |
+| 曝光范围 / 增益范围 | 20 ~ 1000000 us / 0 ~ 24 dB |
+| 图像翻转 | 不支持（`ReverseX/Y` 节点为“未实现”），yaml 里已注释掉 |
+| 采集实测 | `-n 100`：100 帧 / 3.57 s / 平均 **28.0 fps** / 丢帧 **0** / 存 5 张 1920×1200 BMP |
+| 参数回读 | `--dump-config config/actual.yaml` 正常，实际值见该文件 |
+
+说明：1920×1200 的 BMP 每张 6.9 MB，所以默认 `save_interval: 20`、`queue_size: 32`；
+想多存几张就调小 `save_interval`，队列不够大时丢帧数会体现在统计里。

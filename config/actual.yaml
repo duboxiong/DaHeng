@@ -1,0 +1,39 @@
+# 相机实际生效的参数（daheng_camera 自动导出）
+# 由 daheng_camera --dump-config 生成，可以直接作为下次运行的配置文件
+# 原始配置: config/camera.yaml
+
+camera:
+  index: 1
+  serial: NE0170100018
+  pixel_format: BayerRG8
+  width: 1920
+  height: 1200
+  offset_x: 0
+  offset_y: 0
+  acquisition_mode: continuous
+  trigger_mode: off
+  frame_rate_enable: true
+  frame_rate: 30.0
+  exposure_auto: off
+  exposure_time_us: 20000.0
+  gain_auto: off
+  gain_db: 6.0
+  white_balance_auto: off
+  # balance_ratio_red: <未配置，保持相机当前值>
+  # balance_ratio_green: <未配置，保持相机当前值>
+  # balance_ratio_blue: <未配置，保持相机当前值>
+  # reverse_x: <未配置，保持相机当前值>
+  # reverse_y: <未配置，保持相机当前值>
+
+acquire:
+  frame_count: 20
+  duration_s: 0.0
+  timeout_ms: 3000
+  queue_size: 32
+
+output:
+  dir: output
+  format: bmp
+  save_interval: 20
+  max_saved: 30
+  print_fps: true

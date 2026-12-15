@@ -160,5 +160,19 @@ if(WIN32 AND TARGET yaml-cpp::yaml-cpp)
     endif()
 endif()
 
+# MinGW 的 C++ 运行库（libstdc++ / libgcc / libwinpthread）也拷到 exe 旁边，
+# 否则脱离 MSYS2 终端（比如资源管理器双击）会报找不到 DLL
+if(WIN32 AND NOT MSVC)
+    get_filename_component(_mingw_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    foreach(_rt libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll)
+        if(EXISTS "${_mingw_bin}/${_rt}")
+            add_custom_command(TARGET daheng_camera POST_BUILD
+                COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+                        "${_mingw_bin}/${_rt}" "$<TARGET_FILE_DIR:daheng_camera>"
+                COMMENT "复制 ${_rt}")
+        endif()
+    endforeach()
+endif()
+
 install(TARGETS daheng_camera RUNTIME DESTINATION bin)
 install(FILES config/camera.yaml DESTINATION share/daheng_camera/config)
