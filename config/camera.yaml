@@ -44,12 +44,14 @@ camera:
   gain_db: 6.0
 
   # 白平衡（只有彩色相机有效，黑白相机会打印告警，属正常）
-  # once = 进实验室房间光下自动算一次，比固定比值更省事
-  white_balance_auto: once
-  # 手动白平衡比值（white_balance_auto 为 off 时才用得到）
-  # balance_ratio_red: 1.6
-  # balance_ratio_green: 1.0
-  # balance_ratio_blue: 1.4
+  # off = 使用下面三个固定比值（本程序支持从 yaml 直接调 R/G/B 三通道增益）
+  # once / continuous = 交给相机自动算
+  white_balance_auto: off
+  # 手动白平衡三通道增益（BalanceRatioSelector = Red/Green/Blue）
+  # 数值来自这台相机自动白平衡一次后的结果：R 1.7266 / G 1.0 / B 2.5781
+  balance_ratio_red: 1.7266
+  balance_ratio_green: 1.0
+  balance_ratio_blue: 2.5781
 
   # 图像翻转（本机型不支持，所以注释掉；支持翻转的相机把 # 去掉即可）
   # reverse_x: false

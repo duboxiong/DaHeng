@@ -120,6 +120,14 @@ else()
     target_compile_options(daheng_camera PRIVATE -Wall -Wextra)
 endif()
 
+# Linux：把 SDK 的 lib 目录写进 RPATH，运行时不设 LD_LIBRARY_PATH 也能找到 libgxiapi.so
+if(UNIX AND DahengGalaxy_LIBRARY)
+    get_filename_component(DAHENG_SDK_LIBDIR "${DahengGalaxy_LIBRARY}" DIRECTORY)
+    set_target_properties(daheng_camera PROPERTIES
+        BUILD_RPATH "${DAHENG_SDK_LIBDIR}"
+        INSTALL_RPATH "${DAHENG_SDK_LIBDIR}")
+endif()
+
 # 把默认配置拷到可执行文件旁边，这样在 build 目录里直接运行也能找到 config/camera.yaml
 add_custom_command(TARGET daheng_camera POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:daheng_camera>/config"

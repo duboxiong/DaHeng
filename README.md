@@ -118,16 +118,29 @@ cmake --build build --config Release
 build\Release\daheng_camera.exe --list
 ```
 
-### Ubuntu 22.04
+### Ubuntu 22.04（Linux 推荐环境）
 
 ```bash
+sudo apt update
+sudo apt install -y build-essential cmake libyaml-cpp-dev
+# 从大恒官网下载 Galaxy Linux SDK（x86_64），解压到比如 /opt/Galaxy_SDK
+#   SDK 里应有 inc/GxIAPI.h 和 lib/libgxiapi.so
+#   按 SDK 自带说明装 udev 规则（否则普通用户没权限打开相机），并把自己加进 video 组后重登
+
 cd daheng_camera
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDahengGalaxy_ROOT=/opt/Galaxy_SDK
 cmake --build build -j
-sudo cp /opt/Galaxy_SDK/lib/libgxiapi.so /usr/local/lib/ && sudo ldconfig   # 让运行期找得到库
-# 或者运行前：export LD_LIBRARY_PATH=/opt/Galaxy_SDK/lib:$LD_LIBRARY_PATH
 ./build/daheng_camera --list
+./build/daheng_camera -n 100
+./build/daheng_camera -n 20 --dump-config config/actual.yaml
 ```
+
+* 程序查找 SDK 的默认路径包括 `/opt/Galaxy_SDK`、`/opt/Galaxy_camera_sdk`、`/usr/local/Galaxy_SDK`，
+  也可以用 `-DDahengGalaxy_ROOT=...` 或环境变量 `GALAXY_SDK_ROOT` 指定。
+* CMake 会把 SDK 的 `lib` 目录写进可执行文件的 RPATH，所以**不用**再手动 `export LD_LIBRARY_PATH`。
+* 如果 `--list` 报权限错误 / 找不到设备：确认已按 SDK 说明安装 udev 规则，且当前用户在 `video` 组
+  （`sudo usermod -aG video $USER` 后重新登录）。
+* 采集参数全部从 `config/camera.yaml` 读取，**帧率、曝光时间、白平衡 R/G/B** 在 Windows/Linux 上用法完全一样。
 
 > 没装 SDK 时 CMake 会直接报错并提示怎么指定路径（`-DDahengGalaxy_ROOT=...` 或环境变量 `GALAXY_SDK_ROOT`）。
 
@@ -202,6 +215,23 @@ daheng_camera/output/
 ## 6. yaml 参数说明
 
 配置文件：`config/camera.yaml`。**写了就下发，没写就保持相机当前值**。
+
+最常调的三个参数（都在 yaml 里改，改完重跑程序生效）：
+
+```yaml
+camera:
+  frame_rate_enable: true
+  frame_rate: 30.0            # 帧率（fps）
+  exposure_auto: off
+  exposure_time_us: 20000.0   # 曝光时间（微秒）
+  white_balance_auto: off
+  balance_ratio_red: 1.7266   # 白平衡 R 通道增益
+  balance_ratio_green: 1.0    # 白平衡 G 通道增益
+  balance_ratio_blue: 2.5781  # 白平衡 B 通道增益
+```
+
+> `white_balance_auto` 为 `once` / `continuous` 时交给相机自动算白平衡，
+> 上面三个 `balance_ratio_*` 只在 `off`（手动）时生效；三者均已实测可在 Windows 与 Linux 上通过 yaml 调整。
 
 | yaml 字段 | 含义 | 对应 SDK 特性 |
 | --- | --- | --- |
@@ -297,6 +327,7 @@ git push -u origin master
 | 像素格式 | `BayerRG8`（彩色） |
 | 最大分辨率 | 1920 × 1200（宽度步进 8，高度步进 2） |
 | 曝光范围 / 增益范围 | 20 ~ 1000000 us / 0 ~ 24 dB |
+| 白平衡 | 手动 R/G/B = 1.7266 / 1.0 / 2.5781（由自动白平衡一次后读得），yaml 可调 |
 | 图像翻转 | 不支持（`ReverseX/Y` 节点为“未实现”），yaml 里已注释掉 |
 | 采集实测 | `-n 100`：100 帧 / 3.57 s / 平均 **28.0 fps** / 丢帧 **0** / 存 5 张 1920×1200 BMP |
 | 参数回读 | `--dump-config config/actual.yaml` 正常，实际值见该文件 |
